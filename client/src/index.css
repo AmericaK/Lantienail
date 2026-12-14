@@ -530,3 +530,22 @@ h1 .ko, h2 .ko, h3 .ko { margin-top: 12px; font-size: .32em; font-weight: 400; l
   .special-feature, .special-empty { padding-left: 7vw; padding-right: 7vw; }
   .special-actions .button-xl { width: 100%; }
 }
+
+/* ---- Promotion pop-up: language switch and footer link ---------------- */
+.promo-lang { position: absolute; z-index: 2; top: -17px; left: 0; display: inline-flex; gap: 5px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: 0 6px 20px rgba(40, 24, 14, .22); cursor: default; }
+.promo-lang button { padding: 7px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: .03em; cursor: pointer; transition: background 180ms cubic-bezier(.23,1,.32,1), color 180ms cubic-bezier(.23,1,.32,1); }
+.promo-lang button:hover { color: var(--ink); }
+.promo-lang button.is-active { background: var(--red); color: #fffdfb; }
+.promo-lang button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.promo-more { display: block; margin-top: 12px; padding: 13px 18px; background: var(--paper); color: var(--ink); text-align: center; font-size: 14px; font-weight: 500; letter-spacing: .02em; border: 1px solid var(--line); transition: background 180ms cubic-bezier(.23,1,.32,1), color 180ms cubic-bezier(.23,1,.32,1); }
+.promo-more:hover { background: var(--red); border-color: var(--red); color: #fffdfb; }
+
+@media (max-width: 600px) {
+  /* Keep the language buttons off the poster artwork. */
+  .promo-dialog { display: flex; flex-direction: column; }
+  .promo-dialog img { order: 1; }
+  .promo-lang { order: 2; position: static; align-self: center; margin-top: 10px; box-shadow: none; }
+  .promo-lang button { padding: 7px 15px; font-size: 12px; }
+  .promo-more { order: 3; }
+}

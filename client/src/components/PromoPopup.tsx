@@ -1,23 +1,35 @@
 /**
- * Lantie Nail — seasonal promotion popup.
+ * Lantie Nail — the month's promotion, shown as a pop-up.
  *
- * Opens shortly after the site loads, once per browser session, and closes on
- * a click anywhere (image or backdrop), the close button, or the Esc key.
- * It stops appearing on its own once the promotion's end date has passed.
+ * Opens shortly after the site loads, once per browser session, in the
+ * visitor's language where we can tell, with buttons to switch. It closes on
+ * a click anywhere (poster or backdrop), the close button, or the Esc key,
+ * and stops appearing on its own once the promotion has ended.
+ *
+ * Everything it shows comes from `special` in @/lib/content, the same block
+ * the Specials page reads, so one monthly edit updates both.
  */
 import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { promo } from "@/lib/content";
+import { Link } from "wouter";
+import { preferredPosterLang, special } from "@/lib/content";
 
 const SEEN_KEY = "lantie-promo-seen";
 
 export default function PromoPopup() {
   const [open, setOpen] = useState(false);
+  const [lang, setLang] = useState<"en" | "ko">("en");
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  const hasKorean = Boolean(special.imageKo);
+  const showKorean = lang === "ko" && hasKorean;
+  const poster = showKorean ? special.imageKo : special.image;
+  const posterAlt = showKorean && special.altKo ? special.altKo : special.alt;
+
   useEffect(() => {
+    if (!special.active || !special.popup) return;
     // Past the promotion window, never show it again.
-    if (Date.now() > new Date(promo.endsAt).getTime()) return;
+    if (Date.now() > new Date(special.endsAt).getTime()) return;
 
     let seen = false;
     try {
@@ -27,6 +39,7 @@ export default function PromoPopup() {
     }
     if (seen) return;
 
+    setLang(preferredPosterLang());
     const timer = window.setTimeout(() => setOpen(true), 450);
     return () => window.clearTimeout(timer);
   }, []);
@@ -36,7 +49,7 @@ export default function PromoPopup() {
     try {
       window.sessionStorage.setItem(SEEN_KEY, "1");
     } catch {
-      // Ignore: the popup simply shows again next load.
+      // Ignore: the pop-up simply shows again next load.
     }
   }, []);
 
@@ -65,7 +78,7 @@ export default function PromoPopup() {
       className="promo-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={promo.alt}
+      aria-label={posterAlt}
       onClick={close}>
       <div className="promo-dialog">
         <button
@@ -76,7 +89,39 @@ export default function PromoPopup() {
           aria-label="Close announcement">
           <X size={20} strokeWidth={2} />
         </button>
-        <img src={promo.image} alt={promo.alt} />
+
+        {hasKorean ? (
+          <div
+            className="promo-lang"
+            role="group"
+            aria-label="Poster language"
+            onClick={(event) => event.stopPropagation()}>
+            <button
+              type="button"
+              className={lang === "en" ? "is-active" : undefined}
+              aria-pressed={lang === "en"}
+              onClick={() => setLang("en")}>
+              English
+            </button>
+            <button
+              type="button"
+              className={lang === "ko" ? "is-active" : undefined}
+              aria-pressed={lang === "ko"}
+              onClick={() => setLang("ko")}
+              lang="ko">
+              한국어
+            </button>
+          </div>
+        ) : null}
+
+        <img src={poster} alt={posterAlt} />
+
+        <Link
+          href="/specials"
+          className="promo-more"
+          onClick={close}>
+          {showKorean ? "이벤트 자세히 보기" : "See the full offer"}
+        </Link>
       </div>
     </div>
   );

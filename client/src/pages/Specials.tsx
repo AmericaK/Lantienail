@@ -7,12 +7,14 @@ import { ArrowUpRight, CalendarDays, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 import { ArchiveIndex, Eyebrow } from "@/components/SiteShell";
-import { bookingUrl, special } from "@/lib/content";
+import { bookingUrl, preferredPosterLang, special } from "@/lib/content";
 
 export default function Specials() {
   const hasKorean = Boolean(special.imageKo);
-  const [lang, setLang] = useState<"en" | "ko">("en");
-  const poster = lang === "ko" && hasKorean ? special.imageKo : special.image;
+  const [lang, setLang] = useState<"en" | "ko">(() => preferredPosterLang());
+  const showKorean = lang === "ko" && hasKorean;
+  const poster = showKorean ? special.imageKo : special.image;
+  const posterAlt = showKorean && special.altKo ? special.altKo : special.alt;
 
   return (
     <>
@@ -60,7 +62,7 @@ export default function Specials() {
           </div>
 
           <figure className="special-poster">
-            <img src={poster} alt={special.alt} />
+            <img src={poster} alt={posterAlt} />
           </figure>
 
           <div className="special-actions">

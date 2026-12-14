@@ -19,41 +19,61 @@ export const contact = {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
- * MONTHLY SPECIAL — update this each month.
+ * MONTHLY SPECIAL — the only block to edit each month.
+ *
+ * It drives BOTH the Specials page and the pop-up that greets visitors,
+ * in English and Korean.
  *
  *  1. Upload the new poster(s) to  client/public/specials/
- *     (name them like 2026-12-en.jpg and 2026-12-ko.jpg)
- *  2. Change the four lines below: title, period, image, imageKo
- *  3. Update `alt` so the offer is readable to search engines and
- *     to visitors using a screen reader.
+ *     (name them like 2027-01-en.jpg and 2027-01-ko.jpg)
+ *  2. Change title, titleKo, period, image, imageKo and endsAt below
+ *  3. Rewrite alt and altKo so the offer is readable to search engines
+ *     and to visitors using a screen reader
  *
- *  Between promotions, set  active: false  — the page then shows a short
- *  "no current offer" note instead of a poster. Nothing else breaks.
- *  Leave imageKo as an empty string if there is no Korean poster.
+ *  active: false  → the Specials page shows a short "no current offer"
+ *                   note and the pop-up stays closed.
+ *  popup:  false  → the Specials page still works; only the pop-up is off.
+ *  endsAt         → the moment both stop on their own: midnight after the
+ *                   last day of the promotion, New York time.
+ *  imageKo / altKo → leave as empty strings if there is no Korean poster;
+ *                   the language buttons then disappear by themselves.
  * ──────────────────────────────────────────────────────────────────────── */
 export const special = {
   active: true,
-  title: "November Event",
-  titleKo: "11월 이벤트",
-  period: "November – December 2026",
-  image: "/specials/2026-11-en.jpg",
-  imageKo: "/specials/2026-11-ko.jpg",
+  popup: true,
+  title: "December Event",
+  titleKo: "12월 이벤트",
+  period: "December 1 – 31, 2026",
+  image: "/specials/2026-12-en.jpg",
+  imageKo: "/specials/2026-12-ko.jpg",
+  endsAt: "2027-01-01T00:00:00-05:00",
   alt:
-    "Lantie Nail November event: gel manicure $45 and gel pedicure $55 with Chloe S. and Chloe Y., " +
-    "10% off nail design services with Joy, a 10% return-visit coupon within four weeks, " +
-    "complimentary accent designs after three visits and a French or gradient design after five, " +
-    "and a free eco bag with a $100 gift card purchase or a membership sign-up.",
+    "Lantie Nail December event: every guest who visits in December can spin the Christmas prize wheel; " +
+    "a complimentary tote made in Korea with a nail design service and a checkout total of $100 or more, " +
+    "or with a membership sign-up or gift card purchase; 20 to 30% off the December featured nail art; " +
+    "a 10% off coupon for new clients, complimentary accent art on two nails at the third visit and a " +
+    "complimentary upgrade with a pedicure at the fifth; digital gift cards available.",
+  altKo:
+    "랑띠에네일 12월 이벤트: 12월에 방문하시는 모든 고객님께 크리스마스 룰렛 선물 증정, " +
+    "디자인 시술 후 100달러 이상 결제 시 또는 멤버십 가입·기프트카드 구매 시 한국에서 제작한 에코백 증정, " +
+    "12월 이달의 아트 20~30퍼센트 할인, 신규 고객 10퍼센트 할인 쿠폰, 3번째 방문 시 네일 디자인 2개 서비스, " +
+    "5번째 방문 시 페디큐어 업그레이드, e-기프트카드 판매.",
 };
 
 /**
- * Seasonal promotion popup. Set `endsAt` to the moment it should stop showing
- * (one day after the last day of the promotion, New York time).
+ * Picks which poster to show first. A visitor whose browser is set to Korean
+ * sees the Korean poster; everyone else sees the English one. Either way the
+ * language buttons let them switch.
  */
-export const promo = {
-  image: "/lantie-promo-ecobag.jpg",
-  alt: "A gift from Lantie Nail — a complimentary eco bag with a membership or gift card purchase, November 1 to December 31, 2026",
-  endsAt: "2027-01-01T00:00:00-05:00",
-};
+export function preferredPosterLang(): "en" | "ko" {
+  try {
+    const tags = [navigator.language, ...(navigator.languages ?? [])];
+    if (tags.some((t) => typeof t === "string" && t.toLowerCase().startsWith("ko"))) return "ko";
+  } catch {
+    // Older browsers: fall through to English.
+  }
+  return "en";
+}
 
 /** Requesting Joy — shown in English and Korean on the booking page. */
 export const joyNote = {
