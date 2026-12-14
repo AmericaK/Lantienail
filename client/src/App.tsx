@@ -2,6 +2,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import PromoPopup from "@/components/PromoPopup";
+import { LanguageProvider } from "@/lib/i18n";
 import SiteShell from "@/components/SiteShell";
 import About from "@/pages/About";
 import Book from "@/pages/Book";
@@ -47,9 +48,11 @@ function App() {
         // switchable
       >
         <TooltipProvider>
-          <Toaster />
-          <PromoPopup />
-          <Router />
+          <LanguageProvider>
+            <Toaster />
+            <PromoPopup />
+            <Router />
+          </LanguageProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

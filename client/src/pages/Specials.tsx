@@ -1,91 +1,82 @@
 /**
- * Lantie Nail — Specials: the current month's promotion poster, shown in
- * English or Korean. Everything that changes month to month lives in
- * `special` in @/lib/content, so this page itself needs no edits.
+ * Lantie Nail — Specials: the current month's promotion poster, shown in the
+ * language the site is set to. Everything that changes month to month lives
+ * in `special` in @/lib/content, so this page itself needs no edits.
  */
 import { ArrowUpRight, CalendarDays, ExternalLink } from "lucide-react";
-import { useState } from "react";
 import { Link } from "wouter";
 import { ArchiveIndex, Eyebrow } from "@/components/SiteShell";
-import { bookingUrl, preferredPosterLang, special } from "@/lib/content";
+import { bookingUrl, special } from "@/lib/content";
+import { useLang } from "@/lib/i18n";
+
+const copy = {
+  eyebrow: { en: "Specials", ko: "이벤트" },
+  title: {
+    en: <>This month<br />at <em>Lantie.</em></>,
+    ko: <>이달의<br /><em>랑띠에.</em></>,
+  },
+  intro: {
+    en: "Seasonal offers, loyalty rewards, and gifts for our guests.",
+    ko: "계절별 혜택과 단골 감사 이벤트, 고객님을 위한 선물을 안내해 드립니다.",
+  },
+  nowOn: { en: "Now on", ko: "진행 중" },
+  book: { en: "Book with Square", ko: "Square로 예약하기" },
+  fineprint: {
+    en: "Offers run while supplies last and may not be combined.",
+    ko: "재고 소진 시 종료되며, 다른 할인과 중복 적용되지 않습니다.",
+  },
+  betweenEyebrow: { en: "Between offers", ko: "이벤트 준비 중" },
+  betweenTitle: {
+    en: <>No promotion<br />running <em>right now.</em></>,
+    ko: <>현재 진행 중인<br /><em>이벤트가 없습니다.</em></>,
+  },
+  betweenText: {
+    en: "Our next seasonal offer will appear here. In the meantime, the full service menu is always open for booking.",
+    ko: "다음 이벤트가 준비되면 이곳에 안내해 드리겠습니다. 그동안에도 전체 시술 메뉴는 언제든 예약하실 수 있습니다.",
+  },
+  seeMenu: { en: "See the service menu", ko: "시술 메뉴 보기" },
+};
 
 export default function Specials() {
-  const hasKorean = Boolean(special.imageKo);
-  const [lang, setLang] = useState<"en" | "ko">(() => preferredPosterLang());
-  const showKorean = lang === "ko" && hasKorean;
-  const poster = showKorean ? special.imageKo : special.image;
-  const posterAlt = showKorean && special.altKo ? special.altKo : special.alt;
+  const { t } = useLang();
 
   return (
     <>
       <section className="page-intro page-intro--specials">
         <div>
-          <Eyebrow>Specials</Eyebrow>
-          <h1>This month<br />at <em>Lantie.</em></h1>
+          <Eyebrow>{t(copy.eyebrow)}</Eyebrow>
+          <h1>{t(copy.title)}</h1>
         </div>
-        <p>
-          Seasonal offers, loyalty rewards, and gifts for our guests.
-          <span className="ko" lang="ko">계절별 혜택과 단골 감사 이벤트를 안내해 드립니다.</span>
-        </p>
+        <p>{t(copy.intro)}</p>
         <ArchiveIndex index="05 / 07" />
       </section>
 
       {special.active ? (
         <section className="special-feature">
           <div className="special-head">
-            <Eyebrow>Now on</Eyebrow>
-            <h2>{special.title}</h2>
-            {special.titleKo ? (
-              <p className="special-title-ko" lang="ko">{special.titleKo}</p>
-            ) : null}
-            <p className="special-period"><CalendarDays size={16} /> {special.period}</p>
-
-            {hasKorean ? (
-              <div className="special-lang" role="group" aria-label="Poster language">
-                <button
-                  type="button"
-                  className={lang === "en" ? "is-active" : undefined}
-                  aria-pressed={lang === "en"}
-                  onClick={() => setLang("en")}>
-                  English
-                </button>
-                <button
-                  type="button"
-                  className={lang === "ko" ? "is-active" : undefined}
-                  aria-pressed={lang === "ko"}
-                  onClick={() => setLang("ko")}
-                  lang="ko">
-                  한국어
-                </button>
-              </div>
-            ) : null}
+            <Eyebrow>{t(copy.nowOn)}</Eyebrow>
+            <h2>{t(special.title)}</h2>
+            <p className="special-period"><CalendarDays size={16} /> {t(special.period)}</p>
           </div>
 
           <figure className="special-poster">
-            <img src={poster} alt={posterAlt} />
+            <img src={t(special.image)} alt={t(special.alt)} />
           </figure>
 
           <div className="special-actions">
             <a className="button-xl" href={bookingUrl} target="_blank" rel="noreferrer">
-              Book with Square <ExternalLink size={24} strokeWidth={1.6} />
+              {t(copy.book)} <ExternalLink size={24} strokeWidth={1.6} />
             </a>
-            <p className="special-fineprint">
-              Offers run while supplies last and may not be combined.
-              <span className="ko" lang="ko">재고 소진 시 종료되며, 다른 할인과 중복 적용되지 않습니다.</span>
-            </p>
+            <p className="special-fineprint">{t(copy.fineprint)}</p>
           </div>
         </section>
       ) : (
         <section className="special-empty">
-          <Eyebrow>Between offers</Eyebrow>
-          <h2>No promotion<br />running <em>right now.</em></h2>
-          <p>
-            Our next seasonal offer will appear here. In the meantime, the full service menu is
-            always open for booking.
-            <span className="ko" lang="ko">다음 이벤트가 준비되면 이곳에 안내해 드리겠습니다.</span>
-          </p>
+          <Eyebrow>{t(copy.betweenEyebrow)}</Eyebrow>
+          <h2>{t(copy.betweenTitle)}</h2>
+          <p>{t(copy.betweenText)}</p>
           <Link href="/services" className="button button--outline">
-            See the service menu <ArrowUpRight size={17} />
+            {t(copy.seeMenu)} <ArrowUpRight size={17} />
           </Link>
         </section>
       )}
